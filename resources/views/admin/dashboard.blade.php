@@ -1,0 +1,80 @@
+<x-app-layout title="Admin Dashboard">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+            <span class="text-xs font-semibold tracking-wider text-teal-600 uppercase">Admin Console</span>
+            <h1 class="mt-1 text-2xl font-semibold text-slate-900">Resort Operations Overview</h1>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <a href="{{ route('admin.cottages.index') }}" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                Manage Cottages
+            </a>
+            <a href="{{ route('admin.blocked-dates.index') }}" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                Blocked Dates
+            </a>
+            <a href="{{ route('admin.bookings.index') }}" class="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700">
+                Manage Bookings
+            </a>
+        </div>
+    </div>
+
+    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Cottages</p>
+            <p class="mt-2 text-2xl font-bold text-slate-900">{{ $stats['cottages_count'] }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Pending Approval</p>
+            <p class="mt-2 text-2xl font-bold text-amber-600">{{ $stats['pending_bookings'] }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Confirmed</p>
+            <p class="mt-2 text-2xl font-bold text-emerald-600">{{ $stats['confirmed_bookings'] }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Registered Guests</p>
+            <p class="mt-2 text-2xl font-bold text-slate-900">{{ $stats['registered_guests'] }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Paid Revenue</p>
+            <p class="mt-2 text-2xl font-bold text-sky-700">&#8369;{{ number_format($stats['paid_revenue'], 2) }}</p>
+        </div>
+    </div>
+
+    <section class="mt-8 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+            <h2 class="text-base font-semibold text-slate-900">Recent Cottage Bookings</h2>
+            <a href="{{ route('admin.bookings.index') }}" class="text-xs font-semibold text-sky-600 hover:text-sky-700">View all &rarr;</a>
+        </div>
+
+        @if ($recentBookings->isEmpty())
+            <p class="p-6 text-sm text-slate-500">No bookings recorded yet.</p>
+        @else
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                    <thead class="bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                        <tr>
+                            <th class="px-6 py-3">Code</th>
+                            <th class="px-6 py-3">Guest</th>
+                            <th class="px-6 py-3">Cottage</th>
+                            <th class="px-6 py-3">Dates</th>
+                            <th class="px-6 py-3">Amount</th>
+                            <th class="px-6 py-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($recentBookings as $booking)
+                            <tr>
+                                <td class="px-6 py-4 font-mono text-xs font-semibold text-slate-900">{{ $booking->booking_code }}</td>
+                                <td class="px-6 py-4 text-slate-700">{{ $booking->user->name }} ({{ $booking->user->username }})</td>
+                                <td class="px-6 py-4 font-medium text-slate-900">{{ $booking->cottage->name }}</td>
+                                <td class="px-6 py-4 text-xs text-slate-600">{{ $booking->check_in_date->format('M d, Y') }}</td>
+                                <td class="px-6 py-4 font-semibold text-slate-900">&#8369;{{ number_format((float) $booking->total_amount, 2) }}</td>
+                                <td class="px-6 py-4 text-xs font-semibold uppercase text-slate-700">{{ $booking->status->label() }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+</x-app-layout>

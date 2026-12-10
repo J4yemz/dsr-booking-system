@@ -1,0 +1,235 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\BookingStatus;
+use App\Enums\BookingType;
+use App\Enums\PaymentStatus;
+use App\Enums\UserRole;
+use App\Models\BlockedDate;
+use App\Models\Booking;
+use App\Models\Cottage;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AuthAndBookingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guest_must_create_account_or_login_before_booking(): void
+    {
+        $cottage = Cottage::factory()->create();
+
+        $this->get('/bookings/create')->assertRedirect('/login');
+        $this->post('/bookings', [
+            'cottage_id' => $cottage->id,
+            'booking_type' => BookingType::DayUse->value,
+            'check_in_date' => now()->addDay()->toDateString(),
+            'guests_count' => 2,
+        ])->assertRedirect('/login');
+    }
+
+    public function test_user_can_register_with_username_and_confirm_password(): void
+    {
+        $this->post('/register', [
+            'name' => 'Maria Santos',
+            'username' => 'mariasantos',
+            'password' => 'secret1234',
+            'password_confirmation' => 'wrongpass',
+        ])->assertSessionHasErrors('password');
+
+        $response = $this->post('/register', [
+            'name' => 'Maria Santos',
+            'username' => 'MariaSantos',
+            'password' => 'secret1234',
+            'password_confirmation' => 'secret1234',
+        ]);
+
+        $response->assertRedirect('/dashboard');
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'username' => 'mariasantos',
+            'role' => UserRole::User->value,
+        ]);
+    }
+
+    public function test_user_and_admin_login_with_username_only_and_redirect_by_role(): void
+    {
+        $guest = User::factory()->create([
+            'username' => 'beachguest',
+            'role' => UserRole::User,
+        ]);
+
+        $admin = User::factory()->admin()->create([
+            'username' => 'resortadmin',
+        ]);
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('name="username"', false)
+            ->assertSee('name="password"', false)
+            ->assertDontSee('name="email"', false);
+
+        $this->post('/login', [
+            'username' => 'beachguest',
+            'password' => 'password',
+        ])->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($guest);
+
+        $this->post('/logout')->assertRedirect('/');
+
+        $this->post('/login', [
+            'username' => 'resortadmin',
+            'password' => 'password',
+        ])->assertRedirect('/admin/dashboard');
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_non_admin_user_cannot_access_admin_routes(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::User]);
+
+        $this->actingAs($user)->get('/admin/dashboard')->assertForbidden();
+        $this->actingAs($user)->get('/admin/cottages')->assertForbidden();
+        $this->actingAs($user)->get('/admin/bookings')->assertForbidden();
+    }
+
+    public function test_authenticated_user_can_book_cottage_and_double_booking_is_blocked(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $cottage = Cottage::factory()->create([
+            'capacity' => 6,
+            'day_rate' => 2500.00,
+            'overnight_rate' => 4800.00,
+        ]);
+
+        $date = now()->addDays(3)->toDateString();
+
+        $this->actingAs($user)->post('/bookings', [
+            'cottage_id' => $cottage->id,
+            'booking_type' => BookingType::DayUse->value,
+            'check_in_date' => $date,
+            'guests_count' => 4,
+        ])->assertRedirect('/dashboard');
+
+        $this->assertDatabaseHas('bookings', [
+            'user_id' => $user->id,
+            'cottage_id' => $cottage->id,
+            'total_amount' => 2500.00,
+            'status' => BookingStatus::Pending->value,
+        ]);
+
+        $this->actingAs($otherUser)->post('/bookings', [
+            'cottage_id' => $cottage->id,
+            'booking_type' => BookingType::DayUse->value,
+            'check_in_date' => $date,
+            'guests_count' => 2,
+        ])->assertSessionHasErrors('check_in_date');
+
+        $booking = Booking::query()->firstOrFail();
+        $this->actingAs($otherUser)
+            ->patch("/bookings/{$booking->id}/cancel")
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->patch("/bookings/{$booking->id}/cancel")
+            ->assertRedirect();
+
+        $this->assertSame(BookingStatus::Cancelled, $booking->fresh()->status);
+    }
+
+    public function test_admin_can_manage_cottages_and_update_booking_status(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $guest = User::factory()->create();
+
+        $this->actingAs($admin)->post('/admin/cottages', [
+            'name' => 'Lagoon View Hut',
+            'category' => 'beachfront',
+            'description' => 'Quiet beachfront cottage near the lagoon.',
+            'capacity' => 8,
+            'day_rate' => 3000,
+            'overnight_rate' => 5500,
+            'amenities' => 'Ocean View, Grill Area',
+            'status' => 'available',
+        ])->assertRedirect('/admin/cottages');
+
+        $cottage = Cottage::query()->where('slug', 'lagoon-view-hut')->firstOrFail();
+
+        $this->actingAs($guest)->post('/bookings', [
+            'cottage_id' => $cottage->id,
+            'booking_type' => BookingType::Overnight->value,
+            'check_in_date' => now()->addDays(2)->toDateString(),
+            'check_out_date' => now()->addDays(4)->toDateString(),
+            'guests_count' => 5,
+        ])->assertRedirect('/dashboard');
+
+        $booking = Booking::query()->firstOrFail();
+        $this->assertSame('11000.00', (string) $booking->total_amount);
+
+        $this->actingAs($admin)->patch("/admin/bookings/{$booking->id}/status", [
+            'status' => BookingStatus::Confirmed->value,
+            'payment_status' => PaymentStatus::Paid->value,
+        ])->assertRedirect();
+
+        $booking->refresh();
+        $this->assertSame(BookingStatus::Confirmed, $booking->status);
+        $this->assertSame(PaymentStatus::Paid, $booking->payment_status);
+    }
+
+    public function test_admin_can_manage_blocked_dates_and_bookings_are_rejected_on_blocked_dates(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $guest = User::factory()->create();
+        $cottage = Cottage::factory()->create(['capacity' => 6]);
+        $blockedDate = now()->addDays(5)->toDateString();
+
+        $this->actingAs($guest)->get('/admin/blocked-dates')->assertForbidden();
+
+        $this->actingAs($admin)->post('/admin/blocked-dates', [
+            'cottage_id' => $cottage->id,
+            'blocked_date' => $blockedDate,
+            'reason' => 'Roof maintenance',
+        ])->assertRedirect('/admin/blocked-dates');
+
+        $block = BlockedDate::query()->firstOrFail();
+
+        $this->actingAs($guest)->post('/bookings', [
+            'cottage_id' => $cottage->id,
+            'booking_type' => BookingType::DayUse->value,
+            'check_in_date' => $blockedDate,
+            'guests_count' => 2,
+        ])->assertSessionHasErrors('check_in_date');
+
+        $this->actingAs($guest)->post('/bookings', [
+            'cottage_id' => $cottage->id,
+            'booking_type' => BookingType::Overnight->value,
+            'check_in_date' => now()->addDays(4)->toDateString(),
+            'check_out_date' => now()->addDays(6)->toDateString(),
+            'guests_count' => 2,
+        ])->assertSessionHasErrors('check_in_date');
+
+        $this->actingAs($admin)->patch("/admin/blocked-dates/{$block->id}", [
+            'cottage_id' => null,
+            'blocked_date' => $blockedDate,
+            'reason' => 'Resort-wide event',
+        ])->assertRedirect('/admin/blocked-dates');
+
+        $this->assertNull($block->fresh()->cottage_id);
+        $this->assertSame('Resort-wide event', $block->fresh()->reason);
+
+        $this->actingAs($admin)->delete("/admin/blocked-dates/{$block->id}")
+            ->assertRedirect('/admin/blocked-dates');
+
+        $this->assertDatabaseCount('blocked_dates', 0);
+
+        $this->actingAs($guest)->post('/bookings', [
+            'cottage_id' => $cottage->id,
+            'booking_type' => BookingType::DayUse->value,
+            'check_in_date' => $blockedDate,
+            'guests_count' => 2,
+        ])->assertRedirect('/dashboard');
+    }
+}
