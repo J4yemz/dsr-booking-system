@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CottageStatus;
 use App\Models\Cottage;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -44,11 +45,28 @@ class DashboardController extends Controller
             ->orderBy('id')
             ->get();
 
+        $calendarMonth = $this->resolveCalendarMonth($request);
+
         return view('dashboard', [
             'user' => $user,
             'bookings' => $bookings,
             'cottages' => $cottages,
             'search' => $search,
+            'availabilityWeeks' => Cottage::availabilityCalendarForMonth($calendarMonth)['weeks'],
+            'calendarMonth' => $calendarMonth,
+            'calendarRoute' => 'dashboard',
+            'isAdminCalendar' => false,
         ]);
+    }
+
+    private function resolveCalendarMonth(Request $request): CarbonImmutable
+    {
+        $month = $request->query('month');
+
+        if (! is_string($month) || preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) !== 1) {
+            return CarbonImmutable::now()->startOfMonth();
+        }
+
+        return CarbonImmutable::parse($month.'-01')->startOfMonth();
     }
 }

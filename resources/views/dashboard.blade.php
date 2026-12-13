@@ -31,6 +31,8 @@
         </form>
     </div>
 
+    @include('components.availability-calendar', compact('availabilityWeeks', 'calendarMonth', 'calendarRoute', 'isAdminCalendar'))
+
     <section class="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-200 px-6 py-4">
             <h2 class="text-base font-semibold text-slate-900">My Cottage Reservations</h2>

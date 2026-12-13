@@ -31,6 +31,19 @@
                 </select>
             </div>
 
+            <section id="blocked-dates-panel" class="rounded-xl border border-amber-200 bg-amber-50 p-4" @if ($blockedDates->isEmpty()) hidden @endif>
+                <h2 class="text-sm font-semibold text-amber-950">Blocked dates for this cottage</h2>
+                <ul class="mt-2 space-y-2 text-sm text-amber-900">
+                    @foreach ($blockedDates as $blockedDate)
+                        <li data-blocked-cottage="{{ $blockedDate->cottage_id ?? 'all' }}" @class(['hidden' => $blockedDate->cottage_id !== null && $blockedDate->cottage_id !== $selectedCottage?->id])>
+                            <span class="font-semibold">{{ $blockedDate->blocked_date->format('M d, Y') }}</span>
+                            <span>({{ $blockedDate->cottage?->name ?? 'All cottages' }}): {{ $blockedDate->reason ?: 'No reason provided by resort administration.' }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+                <p id="blocked-dates-empty" class="mt-2 hidden text-sm text-amber-900">No upcoming blocked dates for the selected cottage.</p>
+            </section>
+
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="booking_type" class="block text-xs font-semibold tracking-wide text-slate-700 uppercase">Stay Type</label>
@@ -122,6 +135,24 @@
             const checkOutInput = document.getElementById('check_out_date');
             const checkOutWrapper = document.getElementById('checkout-wrapper');
             const estimateEl = document.getElementById('booking-estimate');
+            const blockedDatesPanel = document.getElementById('blocked-dates-panel');
+            const blockedDateRows = [...document.querySelectorAll('[data-blocked-cottage]')];
+            const blockedDatesEmpty = document.getElementById('blocked-dates-empty');
+
+            function updateBlockedDates() {
+                let visibleRows = 0;
+
+                blockedDateRows.forEach((row) => {
+                    const appliesToCottage = row.dataset.blockedCottage === 'all'
+                        || row.dataset.blockedCottage === cottageSelect.value;
+
+                    row.classList.toggle('hidden', !appliesToCottage);
+                    visibleRows += appliesToCottage ? 1 : 0;
+                });
+
+                blockedDatesEmpty?.classList.toggle('hidden', visibleRows > 0);
+                blockedDatesPanel?.classList.toggle('hidden', blockedDateRows.length === 0);
+            }
 
             function updateEstimate() {
                 const option = cottageSelect.options[cottageSelect.selectedIndex];
@@ -144,9 +175,11 @@
             }
 
             cottageSelect?.addEventListener('change', updateEstimate);
+            cottageSelect?.addEventListener('change', updateBlockedDates);
             typeSelect?.addEventListener('change', updateEstimate);
             checkInInput?.addEventListener('change', updateEstimate);
             checkOutInput?.addEventListener('change', updateEstimate);
+            updateBlockedDates();
             updateEstimate();
         });
     </script>

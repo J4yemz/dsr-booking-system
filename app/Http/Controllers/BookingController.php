@@ -39,11 +39,19 @@ class BookingController extends Controller
             $selectedCottage = $cottages->firstWhere('id', $request->integer('cottage_id'));
         }
 
+        $blockedDates = BlockedDate::query()
+            ->with('cottage')
+            ->whereDate('blocked_date', '>=', now()->toDateString())
+            ->whereDate('blocked_date', '<=', now()->addMonths(3)->toDateString())
+            ->orderBy('blocked_date')
+            ->get();
+
         return view('bookings.create', [
             'cottages' => $cottages,
             'selectedCottage' => $selectedCottage ?? $cottages->first(),
             'defaultType' => $request->string('stay_type', BookingType::DayUse->value)->toString(),
             'defaultDate' => $request->string('check_in_date', now()->toDateString())->toString(),
+            'blockedDates' => $blockedDates,
         ]);
     }
 
@@ -95,7 +103,7 @@ class BookingController extends Controller
             $checkInDate = $checkIn->toDateString();
             $checkOutDate = $checkOut->toDateString();
 
-            $isBlocked = BlockedDate::query()
+            $blockedDates = BlockedDate::query()
                 ->where(function (Builder $query) use ($cottage): void {
                     $query->whereNull('cottage_id')
                         ->orWhere('cottage_id', $cottage->id);
@@ -106,11 +114,16 @@ class BookingController extends Controller
                     fn (Builder $query): Builder => $query->whereDate('blocked_date', '>=', $checkInDate)
                         ->whereDate('blocked_date', '<', $checkOutDate),
                 )
-                ->exists();
+                ->get(['blocked_date', 'reason']);
 
-            if ($isBlocked) {
+            if ($blockedDates->isNotEmpty()) {
+                $blockReasons = $blockedDates->pluck('reason')->filter()->unique()->implode('; ');
+                $message = $blockReasons !== ''
+                    ? "One or more selected dates are blocked: {$blockReasons}"
+                    : 'One or more selected dates are blocked for resort maintenance or a private event.';
+
                 throw ValidationException::withMessages([
-                    'check_in_date' => 'One or more selected dates are blocked for resort maintenance or a private event.',
+                    'check_in_date' => $message,
                 ]);
             }
 

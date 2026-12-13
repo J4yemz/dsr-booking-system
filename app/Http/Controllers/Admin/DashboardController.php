@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Cottage;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -47,10 +48,27 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
+        $calendarMonth = $this->resolveCalendarMonth($request);
+
         return view('admin.dashboard', [
             'stats' => $stats,
             'recentBookings' => $recentBookings,
             'search' => $search,
+            'availabilityWeeks' => Cottage::availabilityCalendarForMonth($calendarMonth, includeUnavailable: true)['weeks'],
+            'calendarMonth' => $calendarMonth,
+            'calendarRoute' => 'admin.dashboard',
+            'isAdminCalendar' => true,
         ]);
+    }
+
+    private function resolveCalendarMonth(Request $request): CarbonImmutable
+    {
+        $month = $request->query('month');
+
+        if (! is_string($month) || preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) !== 1) {
+            return CarbonImmutable::now()->startOfMonth();
+        }
+
+        return CarbonImmutable::parse($month.'-01')->startOfMonth();
     }
 }

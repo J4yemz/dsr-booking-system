@@ -61,6 +61,8 @@
         </div>
     </div>
 
+    @include('components.availability-calendar', compact('availabilityWeeks', 'calendarMonth', 'calendarRoute', 'isAdminCalendar'))
+
     <section class="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
             <h2 class="text-base font-semibold text-slate-900">Recent Cottage Bookings</h2>

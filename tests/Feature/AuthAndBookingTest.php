@@ -232,4 +232,56 @@ class AuthAndBookingTest extends TestCase
             'guests_count' => 2,
         ])->assertRedirect('/dashboard');
     }
+
+    public function test_users_and_admins_can_see_cottage_availability_and_block_reasons(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $guest = User::factory()->create();
+        $cottage = Cottage::factory()->create();
+        $calendarMonth = now()->addMonth()->startOfMonth();
+        $blockedDate = $calendarMonth->copy()->addDays(3)->toDateString();
+        $reservedDate = $calendarMonth->copy()->addDays(4)->toDateString();
+
+        BlockedDate::query()->create([
+            'cottage_id' => $cottage->id,
+            'blocked_date' => $blockedDate,
+            'reason' => 'Roof maintenance',
+        ]);
+
+        Booking::query()->create([
+            'booking_code' => 'DSR-2026-TEST01',
+            'cottage_id' => $cottage->id,
+            'user_id' => $guest->id,
+            'booking_type' => BookingType::DayUse,
+            'check_in_date' => $reservedDate,
+            'check_out_date' => $reservedDate,
+            'guests_count' => 2,
+            'total_amount' => 2500,
+            'payment_status' => PaymentStatus::Unpaid,
+            'status' => BookingStatus::Confirmed,
+        ]);
+
+        $this->actingAs($guest)->get('/dashboard?month='.$calendarMonth->format('Y-m'))
+            ->assertOk()
+            ->assertSee('Cottage Availability')
+            ->assertSee('Roof maintenance')
+            ->assertSee('Booked');
+
+        $this->actingAs($guest)->get('/bookings/create')
+            ->assertOk()
+            ->assertSee('Roof maintenance');
+
+        $this->actingAs($guest)->post('/bookings', [
+            'cottage_id' => $cottage->id,
+            'booking_type' => BookingType::DayUse->value,
+            'check_in_date' => $blockedDate,
+            'guests_count' => 2,
+        ])->assertSessionHasErrors(['check_in_date' => 'One or more selected dates are blocked: Roof maintenance']);
+
+        $this->actingAs($admin)->get('/admin/dashboard?month='.$calendarMonth->format('Y-m'))
+            ->assertOk()
+            ->assertSee('Cottage Availability')
+            ->assertSee('Roof maintenance')
+            ->assertSee('Booked');
+    }
 }
