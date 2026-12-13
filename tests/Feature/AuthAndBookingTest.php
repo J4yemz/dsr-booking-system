@@ -323,6 +323,9 @@ class AuthAndBookingTest extends TestCase
 
         $this->actingAs($guest)->get('/dashboard?month='.$calendarMonth->format('Y-m'))
             ->assertOk()
+            ->assertSee('lg:hidden', false)
+            ->assertSee('lg:block', false)
+            ->assertSee('Cancel Booking')
             ->assertSee('Cottage Availability')
             ->assertSee('Roof maintenance')
             ->assertSee('Booked');

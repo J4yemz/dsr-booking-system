@@ -20,7 +20,7 @@
     @foreach ($availabilityWeeks as $week)
         <div class="grid grid-cols-7 border-b border-slate-100 last:border-b-0">
             @foreach ($week as $day)
-                <div class="min-h-20 border-r border-slate-100 p-1 last:border-r-0 sm:min-h-28 sm:p-2">
+                <div class="min-h-20 min-w-0 border-r border-slate-100 p-1 last:border-r-0 sm:min-h-28 sm:p-2">
                     @if ($day)
                         <details class="group">
                             <summary class="flex cursor-pointer list-none flex-col gap-1 rounded-md p-1 hover:bg-slate-50 sm:p-1.5">
@@ -29,7 +29,7 @@
                                     {{ $day['available_count'] }} open
                                 </span>
                             </summary>
-                            <ul class="mt-1 space-y-1 border-t border-slate-100 pt-1 text-[9px] leading-tight sm:text-[11px]">
+                            <ul class="mt-1 min-w-0 space-y-1 border-t border-slate-100 pt-1 text-[9px] leading-tight sm:text-[11px]">
                                 @forelse ($day['cottages'] as $cottageAvailability)
                                     @php
                                         $statusLabel = match ($cottageAvailability['status']) {
@@ -46,12 +46,12 @@
                                         };
                                     @endphp
                                     <li class="border-b border-slate-100 pb-1 last:border-0">
-                                        <div class="flex items-start justify-between gap-1">
-                                            <span class="font-medium text-slate-800">{{ $cottageAvailability['name'] }}</span>
+                                        <div class="flex min-w-0 items-start justify-between gap-1">
+                                            <span class="min-w-0 wrap-break-word font-medium text-slate-800">{{ $cottageAvailability['name'] }}</span>
                                             <span class="shrink-0 font-semibold {{ $statusClass }}">{{ $statusLabel }}</span>
                                         </div>
                                         @if ($cottageAvailability['status'] === 'blocked')
-                                            <p class="mt-0.5 text-amber-800">{{ $cottageAvailability['reason'] ?: 'No reason provided.' }}</p>
+                                            <p class="mt-0.5 wrap-break-word text-amber-800">{{ $cottageAvailability['reason'] ?: 'No reason provided.' }}</p>
                                         @elseif (! $isAdminCalendar && $cottageAvailability['status'] === 'available' && ! $cottageAvailability['is_past'])
                                             <a href="{{ route('bookings.create', ['cottage' => $cottageAvailability['slug'], 'check_in_date' => $day['date']->toDateString()]) }}" class="mt-0.5 inline-block font-semibold text-sky-700 underline underline-offset-2">Book this date</a>
                                         @endif
