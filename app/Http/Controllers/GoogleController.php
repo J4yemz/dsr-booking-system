@@ -8,7 +8,6 @@ use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 class GoogleController extends Controller
@@ -47,7 +46,6 @@ class GoogleController extends Controller
                 'name' => $googleUser->getName(),
                 'email' => $email,
                 'role' => UserRole::User,
-                'password' => Str::random(32),
             ]);
             $user->google_id = $googleUser->getId();
             $user->email_verified_at = now();

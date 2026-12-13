@@ -54,6 +54,7 @@
                             >
                                 {{ auth()->user()->isAdmin() ? 'Admin Dashboard' : 'My Bookings' }}
                             </a>
+                            <a href="{{ route('profile.edit') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100">Profile</a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100">
@@ -109,6 +110,7 @@
                                 <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white">
                                     {{ auth()->user()->isAdmin() ? 'Admin Dashboard' : 'My Bookings' }}
                                 </a>
+                                <a href="{{ route('profile.edit') }}" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700">Profile</a>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Log out</button>

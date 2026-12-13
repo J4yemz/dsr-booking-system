@@ -43,6 +43,7 @@
                             <a href="{{ route('bookings.create') }}" class="rounded-lg bg-sky-600 px-3.5 py-1.5 font-semibold text-white hover:bg-sky-700">Book Cottage</a>
                         @endif
 
+                        <a href="{{ route('profile.edit') }}" class="rounded-lg px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100">Profile</a>
                         <span class="hidden items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 md:inline-flex">
                             <span>{{ auth()->user()->name }}</span>
                             <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase {{ auth()->user()->isAdmin() ? 'bg-teal-600 text-white' : 'bg-sky-100 text-sky-800' }}">
@@ -90,6 +91,7 @@
                                 <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2.5 hover:bg-slate-100">My Bookings</a>
                                 <a href="{{ route('bookings.create') }}" class="rounded-lg px-3 py-2.5 hover:bg-slate-100">Book Cottage</a>
                             @endif
+                            <a href="{{ route('profile.edit') }}" class="rounded-lg px-3 py-2.5 hover:bg-slate-100">Profile</a>
                             <span class="px-3 py-2 text-xs text-slate-500">Signed in as {{ auth()->user()->name }}</span>
                             <form method="POST" action="{{ route('logout') }}" class="px-3 pt-1">
                                 @csrf

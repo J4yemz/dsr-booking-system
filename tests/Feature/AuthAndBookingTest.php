@@ -223,6 +223,7 @@ class AuthAndBookingTest extends TestCase
             'name' => 'New Google Guest',
             'email' => 'newguest@example.com',
             'google_id' => 'google-new',
+            'password' => null,
         ]);
         $this->get('/dashboard')
             ->assertOk()
