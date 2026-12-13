@@ -12,6 +12,10 @@ use App\Models\Cottage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
+use Laravel\Socialite\Contracts\Provider;
+use Laravel\Socialite\Contracts\User as SocialiteUser;
+use Laravel\Socialite\Facades\Socialite;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -41,6 +45,17 @@ class AuthAndBookingTest extends TestCase
                 ->assertSee('id="app-mobile-menu"', false)
                 ->assertSee('Create Account');
         }
+    }
+
+    public function test_login_page_has_google_sign_in_button_with_registered_routes(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('href="'.url('/auth/google').'"', false)
+            ->assertSee('Continue with Google');
+
+        $this->assertTrue(Route::has('auth.google.redirect'));
+        $this->assertTrue(Route::has('auth.google.callback'));
     }
 
     public function test_admin_lists_render_mobile_friendly_booking_cottage_and_block_cards(): void
@@ -90,11 +105,12 @@ class AuthAndBookingTest extends TestCase
             ->assertSee('Mobile view test block');
     }
 
-    public function test_user_can_register_with_username_and_confirm_password(): void
+    public function test_user_can_register_with_email_username_and_confirm_password(): void
     {
         $this->post('/register', [
             'name' => 'Maria Santos',
             'username' => 'mariasantos',
+            'email' => 'maria@example.com',
             'password' => 'secret1234',
             'password_confirmation' => 'wrongpass',
         ])->assertSessionHasErrors('password');
@@ -102,6 +118,7 @@ class AuthAndBookingTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Maria Santos',
             'username' => 'MariaSantos',
+            'email' => 'MARIA@example.com',
             'password' => 'secret1234',
             'password_confirmation' => 'secret1234',
         ]);
@@ -110,29 +127,47 @@ class AuthAndBookingTest extends TestCase
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', [
             'username' => 'mariasantos',
+            'email' => 'maria@example.com',
             'role' => UserRole::User->value,
         ]);
     }
 
-    public function test_user_and_admin_login_with_username_only_and_redirect_by_role(): void
+    public function test_registration_rejects_an_email_already_in_use(): void
+    {
+        User::factory()->create(['email' => 'maria@example.com']);
+
+        $this->post('/register', [
+            'name' => 'Another Maria',
+            'username' => 'anothermaria',
+            'email' => 'MARIA@example.com',
+            'password' => 'secret1234',
+            'password_confirmation' => 'secret1234',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_user_and_admin_login_with_email_only_and_redirect_by_role(): void
     {
         $guest = User::factory()->create([
             'username' => 'beachguest',
+            'email' => 'guest@example.com',
             'role' => UserRole::User,
         ]);
 
         $admin = User::factory()->admin()->create([
             'username' => 'resortadmin',
+            'email' => 'admin@example.com',
         ]);
 
         $this->get('/login')
             ->assertOk()
-            ->assertSee('name="username"', false)
+            ->assertSee('name="email"', false)
             ->assertSee('name="password"', false)
-            ->assertDontSee('name="email"', false);
+            ->assertDontSee('name="username"', false);
 
         $this->post('/login', [
-            'username' => 'beachguest',
+            'email' => 'GUEST@example.com',
             'password' => 'password',
         ])->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($guest);
@@ -140,10 +175,59 @@ class AuthAndBookingTest extends TestCase
         $this->post('/logout')->assertRedirect('/');
 
         $this->post('/login', [
-            'username' => 'resortadmin',
+            'email' => 'ADMIN@example.com',
             'password' => 'password',
         ])->assertRedirect('/admin/dashboard');
         $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_google_login_uses_the_google_name_and_reuses_an_existing_email_account(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Existing Guest',
+            'email' => 'guest@example.com',
+            'google_id' => null,
+        ]);
+        $googleUser = $this->mockGoogleUser('google-guest', 'GUEST@example.com', 'Google Guest');
+        $provider = \Mockery::mock(Provider::class);
+        $provider->shouldReceive('user')->once()->andReturn($googleUser);
+        Socialite::shouldReceive('driver')->once()->with('google')->andReturn($provider);
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'google_id' => 'google-guest',
+        ]);
+        $this->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Welcome, Existing Guest')
+            ->assertSee('Signed in as Existing Guest');
+    }
+
+    public function test_google_login_creates_an_account_with_the_google_email_and_name(): void
+    {
+        $googleUser = $this->mockGoogleUser('google-new', 'newguest@example.com', 'New Google Guest');
+        $provider = \Mockery::mock(Provider::class);
+        $provider->shouldReceive('user')->once()->andReturn($googleUser);
+        Socialite::shouldReceive('driver')->once()->with('google')->andReturn($provider);
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect('/dashboard');
+
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'name' => 'New Google Guest',
+            'email' => 'newguest@example.com',
+            'google_id' => 'google-new',
+        ]);
+        $this->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Welcome, New Google Guest')
+            ->assertSee('Signed in as New Google Guest');
     }
 
     public function test_non_admin_user_cannot_access_admin_routes(): void
@@ -375,5 +459,15 @@ class AuthAndBookingTest extends TestCase
             ->assertSee('data-cottage-slideshow', false)
             ->assertSee('Aircon Room - 10 Pax')
             ->assertSee($cottage->photos[0], false);
+    }
+
+    private function mockGoogleUser(string $id, string $email, string $name): SocialiteUser
+    {
+        $googleUser = \Mockery::mock(SocialiteUser::class);
+        $googleUser->shouldReceive('getId')->twice()->andReturn($id);
+        $googleUser->shouldReceive('getEmail')->once()->andReturn($email);
+        $googleUser->shouldReceive('getName')->zeroOrMoreTimes()->andReturn($name);
+
+        return $googleUser;
     }
 }

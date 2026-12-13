@@ -44,6 +44,20 @@
                 </div>
 
                 <div>
+                    <label for="email" class="block text-xs font-semibold tracking-wide text-slate-700 uppercase">Email</label>
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value="{{ old('email') }}"
+                        required
+                        autocomplete="email"
+                        placeholder="you@example.com"
+                        class="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
+                    >
+                </div>
+
+                <div>
                     <label for="password" class="block text-xs font-semibold tracking-wide text-slate-700 uppercase">Password</label>
                     <input
                         id="password"

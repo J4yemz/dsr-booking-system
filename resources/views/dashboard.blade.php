@@ -3,7 +3,7 @@
         <div>
             <span class="text-xs font-semibold tracking-wider text-sky-600 uppercase">Guest Portal</span>
             <h1 class="mt-1 text-2xl font-semibold text-slate-900">Welcome, {{ $user->name }}</h1>
-            <p class="text-sm text-slate-600">Signed in as <span class="font-medium text-slate-800">{{ $user->username }}</span></p>
+            <p class="text-sm text-slate-600">Signed in with <span class="font-medium text-slate-800">{{ $user->email }}</span></p>
         </div>
         <a href="{{ route('bookings.create') }}" class="inline-flex items-center justify-center rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700">
             + New Cottage Booking

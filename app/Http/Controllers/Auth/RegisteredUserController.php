@@ -28,6 +28,7 @@ class RegisteredUserController extends Controller
         $user = User::query()->create([
             'name' => $request->string('name')->trim()->toString(),
             'username' => $request->string('username')->trim()->lower()->toString(),
+            'email' => $request->string('email')->trim()->lower()->toString(),
             'role' => UserRole::User,
             'password' => $request->string('password')->toString(),
         ]);

@@ -25,6 +25,12 @@ class RegisterRequest extends FormRequest
                 'username' => strtolower(trim((string) $this->input('username'))),
             ]);
         }
+
+        if ($this->has('email')) {
+            $this->merge([
+                'email' => strtolower(trim((string) $this->input('email'))),
+            ]);
+        }
     }
 
     /**
@@ -37,6 +43,7 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:191'],
             'username' => ['required', 'string', 'alpha_dash', 'min:3', 'max:50', 'unique:users,username'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'confirmed', Password::min(8)],
         ];
     }

@@ -13,7 +13,7 @@ use Illuminate\View\View;
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Display the username-and-password login form.
+     * Display the email-and-password login form.
      */
     public function create(): View
     {
@@ -21,20 +21,20 @@ class AuthenticatedSessionController extends Controller
     }
 
     /**
-     * Handle an incoming authentication request using username and password only.
+     * Handle an incoming authentication request using email and password only.
      *
      * @throws ValidationException
      */
     public function store(LoginRequest $request): RedirectResponse
     {
         $credentials = [
-            'username' => $request->string('username')->trim()->lower()->toString(),
+            'email' => $request->string('email')->trim()->lower()->toString(),
             'password' => $request->string('password')->toString(),
         ];
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
-                'username' => __('auth.failed'),
+                'email' => __('auth.failed'),
             ]);
         }
 

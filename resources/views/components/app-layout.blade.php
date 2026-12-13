@@ -44,7 +44,7 @@
                         @endif
 
                         <span class="hidden items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 md:inline-flex">
-                            <span>{{ auth()->user()->username }}</span>
+                            <span>{{ auth()->user()->name }}</span>
                             <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase {{ auth()->user()->isAdmin() ? 'bg-teal-600 text-white' : 'bg-sky-100 text-sky-800' }}">
                                 {{ auth()->user()->role->value }}
                             </span>
@@ -90,7 +90,7 @@
                                 <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2.5 hover:bg-slate-100">My Bookings</a>
                                 <a href="{{ route('bookings.create') }}" class="rounded-lg px-3 py-2.5 hover:bg-slate-100">Book Cottage</a>
                             @endif
-                            <span class="px-3 py-2 text-xs text-slate-500">Signed in as {{ auth()->user()->username }}</span>
+                            <span class="px-3 py-2 text-xs text-slate-500">Signed in as {{ auth()->user()->name }}</span>
                             <form method="POST" action="{{ route('logout') }}" class="px-3 pt-1">
                                 @csrf
                                 <button type="submit" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-100">Log out</button>

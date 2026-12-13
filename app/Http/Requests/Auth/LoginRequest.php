@@ -19,9 +19,9 @@ class LoginRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if ($this->has('username')) {
+        if ($this->has('email')) {
             $this->merge([
-                'username' => strtolower(trim((string) $this->input('username'))),
+                'email' => strtolower(trim((string) $this->input('email'))),
             ]);
         }
     }
@@ -34,7 +34,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'username' => ['required', 'string'],
+            'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ];
     }
