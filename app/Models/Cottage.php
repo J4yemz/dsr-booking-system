@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
     'day_rate',
     'overnight_rate',
     'amenities',
+    'photos',
     'status',
 ])]
 class Cottage extends Model
@@ -42,6 +43,7 @@ class Cottage extends Model
             'day_rate' => 'decimal:2',
             'overnight_rate' => 'decimal:2',
             'amenities' => 'array',
+            'photos' => 'array',
             'status' => CottageStatus::class,
         ];
     }

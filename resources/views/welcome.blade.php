@@ -139,62 +139,19 @@
                             </dl>
                         </div>
 
-                        <!-- Coastal Visual Showcase Card -->
                         <div class="lg:col-span-5">
-                            <div class="overflow-hidden rounded-3xl border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-md">
-                                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-b from-sky-300 via-cyan-200 to-amber-100 p-6 text-slate-900">
-                                    <!-- Illustrated Sunset Beachfront Cottage SVG -->
-                                    <svg class="h-56 w-full" viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Beachfront cottage overlooking turquoise ocean waves">
-                                        <defs>
-                                            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="140" gradientUnits="userSpaceOnUse">
-                                                <stop offset="0%" stop-color="#0284c7" />
-                                                <stop offset="60%" stop-color="#38bdf8" />
-                                                <stop offset="100%" stop-color="#fde68a" />
-                                            </linearGradient>
-                                            <linearGradient id="seaGrad" x1="0" y1="120" x2="0" y2="175" gradientUnits="userSpaceOnUse">
-                                                <stop offset="0%" stop-color="#0d9488" />
-                                                <stop offset="100%" stop-color="#2dd4bf" />
-                                            </linearGradient>
-                                        </defs>
-                                        <rect width="400" height="130" rx="12" fill="url(#skyGrad)" />
-                                        <circle cx="315" cy="54" r="24" fill="#fef08a" opacity="0.95" />
-                                        <circle cx="315" cy="54" r="34" fill="#fef08a" opacity="0.25" />
-                                        <!-- Ocean -->
-                                        <path d="M0 124 Q 60 116 120 124 T 240 124 T 360 124 L 400 124 L 400 175 L 0 175 Z" fill="url(#seaGrad)" />
-                                        <path d="M18 142 Q 55 138 92 142" stroke="#ccfbf1" stroke-width="2" stroke-linecap="round" opacity="0.7" />
-                                        <path d="M250 148 Q 300 144 350 148" stroke="#ccfbf1" stroke-width="2" stroke-linecap="round" opacity="0.7" />
-                                        <!-- Sandy Shore -->
-                                        <path d="M0 165 Q 130 152 260 164 T 400 160 L 400 220 L 0 220 Z" fill="#fde68a" />
-                                        <path d="M0 170 Q 125 158 265 170 T 400 166" stroke="#ffffff" stroke-width="3" opacity="0.75" />
-                                        <!-- Palm Tree -->
-                                        <path d="M58 175 Q 64 115 80 72" stroke="#78350f" stroke-width="7" stroke-linecap="round" />
-                                        <path d="M80 72 Q 48 64 32 82" stroke="#15803d" stroke-width="5" stroke-linecap="round" />
-                                        <path d="M80 72 Q 58 46 38 52" stroke="#16a34a" stroke-width="5" stroke-linecap="round" />
-                                        <path d="M80 72 Q 108 50 126 68" stroke="#15803d" stroke-width="5" stroke-linecap="round" />
-                                        <path d="M80 72 Q 112 72 122 92" stroke="#16a34a" stroke-width="5" stroke-linecap="round" />
-                                        <!-- Beach Cottage -->
-                                        <rect x="148" y="114" width="128" height="58" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
-                                        <path d="M132 118 L 212 68 L 292 118 Z" fill="#b45309" />
-                                        <path d="M142 118 L 212 75 L 282 118" stroke="#f59e0b" stroke-width="2" />
-                                        <rect x="196" y="132" width="32" height="40" rx="3" fill="#0f766e" />
-                                        <rect x="162" y="132" width="22" height="20" rx="2" fill="#38bdf8" stroke="#92400e" stroke-width="2" />
-                                        <rect x="240" y="132" width="22" height="20" rx="2" fill="#38bdf8" stroke="#92400e" stroke-width="2" />
-                                        <!-- Deck -->
-                                        <rect x="142" y="170" width="140" height="8" rx="2" fill="#92400e" />
-                                    </svg>
-
-                                    <div class="mt-4 flex items-center justify-between gap-4 rounded-xl bg-white/90 p-4 shadow-sm backdrop-blur-sm">
-                                        <div>
-                                            <p class="text-xs font-semibold tracking-wider text-teal-700 uppercase">Featured Stay</p>
-                                            <p class="text-sm font-semibold text-slate-900">Coral Cove Beachfront</p>
-                                            <p class="text-xs text-slate-500">Up to 6 guests &bull; Oceanfront deck</p>
-                                        </div>
-                                        <div class="text-right">
-                                            <p class="text-xs text-slate-500">From</p>
-                                            <p class="text-lg font-bold text-sky-700">&#8369;2,500</p>
-                                            <p class="text-[11px] text-slate-500">Day Use</p>
-                                        </div>
+                            <div class="relative min-h-105 overflow-hidden rounded-3xl border border-white/20 shadow-2xl sm:min-h-130">
+                                <img src="{{ asset('cottages/hero.jpg') }}" alt="Beachfront seating beneath leafy trees beside the ocean" class="absolute inset-0 h-full w-full object-cover object-center">
+                                <div class="absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/5 to-transparent"></div>
+                                <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white sm:p-7">
+                                    <div>
+                                        <p class="text-xs font-semibold tracking-wider text-amber-300 uppercase">DSR Beach Resort</p>
+                                        <p class="mt-1 text-lg font-semibold">Your place by the shore</p>
                                     </div>
+                                    <span class="shrink-0 rounded-lg bg-white/15 px-3 py-2 text-right backdrop-blur-sm">
+                                        <span class="block text-[11px] text-white/75">Entrance:</span>
+                                        <span class="text-base font-bold">&#8369;200</span>
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -291,12 +248,13 @@
                     @if (isset($cottages) && $cottages->isNotEmpty())
                         @foreach ($cottages as $cottage)
                             <article data-category="{{ $cottage->category }}" data-capacity="{{ $cottage->capacity }}" class="cottage-card group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                                <div class="relative h-48 bg-gradient-to-br {{ $categoryStyles[$cottage->category] ?? 'from-sky-500 to-teal-500' }} p-5 text-white">
-                                    <div class="flex items-center justify-between">
+                                <div class="relative h-48 text-white">
+                                    @include('components.cottage-slideshow', ['photos' => $cottage->photos, 'title' => $cottage->name])
+                                    <div class="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-slate-950/70 to-transparent p-4">
                                         <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold capitalize backdrop-blur-sm">{{ $cottage->category === 'family' ? 'Family Villa' : $cottage->category }}</span>
                                         <span class="rounded-full bg-emerald-400/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-950">{{ $cottage->status->label() }}</span>
                                     </div>
-                                    <div class="mt-8">
+                                    <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 to-transparent px-5 pb-4 pt-10">
                                         <p class="text-xs text-white/85">Up to {{ $cottage->capacity }} guests</p>
                                         <h3 class="mt-1 text-xl font-semibold">{{ $cottage->name }}</h3>
                                     </div>

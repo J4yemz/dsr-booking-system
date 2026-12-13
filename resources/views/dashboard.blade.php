@@ -111,6 +111,9 @@
         <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($cottages as $cottage)
                 <div class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div class="-mx-5 -mt-5 mb-4 h-40 overflow-hidden rounded-t-2xl">
+                        @include('components.cottage-slideshow', ['photos' => $cottage->photos, 'title' => $cottage->name])
+                    </div>
                     <span class="w-fit rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-800 capitalize">{{ $cottage->category }}</span>
                     <h3 class="mt-3 text-base font-semibold text-slate-900">{{ $cottage->name }}</h3>
                     <p class="mt-1 text-xs text-slate-500">Up to {{ $cottage->capacity }} guests</p>

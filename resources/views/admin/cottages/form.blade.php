@@ -6,6 +6,7 @@
         <form
             method="POST"
             action="{{ $cottage ? route('admin.cottages.update', $cottage) : route('admin.cottages.store') }}"
+            enctype="multipart/form-data"
             class="mt-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
         >
             @csrf
@@ -62,6 +63,17 @@
             <div>
                 <label for="description" class="block text-xs font-semibold text-slate-700 uppercase">Description</label>
                 <textarea id="description" name="description" rows="4" required class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">{{ old('description', $cottage?->description) }}</textarea>
+            </div>
+
+            <div>
+                <label for="photos" class="block text-xs font-semibold text-slate-700 uppercase">Cottage Photos</label>
+                <input id="photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-sky-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-sky-700">
+                <p class="mt-1 text-xs text-slate-500">Upload up to 10 JPEG, PNG, or WebP images, up to 10 MB each. New images are added to the slideshow.</p>
+                @if ($cottage?->photos)
+                    <div class="mt-4 h-48 overflow-hidden rounded-xl">
+                        @include('components.cottage-slideshow', ['photos' => $cottage->photos, 'title' => $cottage->name])
+                    </div>
+                @endif
             </div>
 
             <button type="submit" class="w-full rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white hover:bg-sky-700">

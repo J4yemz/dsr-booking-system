@@ -11,6 +11,8 @@ use App\Models\Booking;
 use App\Models\Cottage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AuthAndBookingTest extends TestCase
@@ -283,5 +285,34 @@ class AuthAndBookingTest extends TestCase
             ->assertSee('Cottage Availability')
             ->assertSee('Roof maintenance')
             ->assertSee('Booked');
+    }
+
+    public function test_admin_can_upload_cottage_photos_and_public_catalog_displays_them(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->post('/admin/cottages', [
+            'name' => 'Palm Beach Hut',
+            'category' => 'beachfront',
+            'description' => 'A shaded hut beside the beach.',
+            'capacity' => 5,
+            'day_rate' => 2500,
+            'overnight_rate' => 4800,
+            'amenities' => 'Beach access, Seating',
+            'status' => 'available',
+            'photos' => [UploadedFile::fake()->create('palm-hut.jpg', 10, 'image/jpeg')],
+        ])->assertRedirect('/admin/cottages');
+
+        $cottage = Cottage::query()->where('slug', 'palm-beach-hut')->firstOrFail();
+        $photoPath = str_replace('storage/', '', $cottage->photos[0]);
+
+        Storage::disk('public')->assertExists($photoPath);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-cottage-slideshow', false)
+            ->assertSee('Aircon Room - 10 Pax')
+            ->assertSee($cottage->photos[0], false);
     }
 }

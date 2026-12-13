@@ -56,6 +56,7 @@ class CottageController extends Controller
             'day_rate' => $request->input('day_rate'),
             'overnight_rate' => $request->input('overnight_rate'),
             'amenities' => $this->parseAmenities($request->input('amenities')),
+            'photos' => $this->storePhotos($request),
             'status' => $request->string('status')->toString(),
         ]);
 
@@ -92,6 +93,7 @@ class CottageController extends Controller
             'day_rate' => $request->input('day_rate'),
             'overnight_rate' => $request->input('overnight_rate'),
             'amenities' => $this->parseAmenities($request->input('amenities')),
+            'photos' => $this->storePhotos($request, $cottage->photos ?? []),
             'status' => $request->string('status')->toString(),
         ]);
 
@@ -130,6 +132,21 @@ class CottageController extends Controller
         }
 
         return array_values(array_filter(array_map('trim', explode(',', $raw))));
+    }
+
+    /**
+     * Store uploaded cottage images and return public URL paths for the gallery.
+     *
+     * @param  array<int, string>  $existingPhotos
+     * @return array<int, string>
+     */
+    private function storePhotos(StoreCottageRequest $request, array $existingPhotos = []): array
+    {
+        foreach ($request->file('photos', []) as $photo) {
+            $existingPhotos[] = 'storage/'.$photo->storePublicly('cottages', 'public');
+        }
+
+        return $existingPhotos;
     }
 
     /**

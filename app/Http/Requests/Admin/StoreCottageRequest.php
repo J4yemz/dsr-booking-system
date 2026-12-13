@@ -31,6 +31,8 @@ class StoreCottageRequest extends FormRequest
             'day_rate' => ['required', 'numeric', 'min:0'],
             'overnight_rate' => ['required', 'numeric', 'min:0'],
             'amenities' => ['nullable', 'string', 'max:500'],
+            'photos' => ['nullable', 'array', 'max:10'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'status' => ['required', Rule::enum(CottageStatus::class)],
         ];
     }
