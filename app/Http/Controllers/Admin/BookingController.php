@@ -19,6 +19,7 @@ class BookingController extends Controller
     public function index(Request $request): View
     {
         $statusFilter = $request->string('status')->toString();
+        $search = $request->string('search')->toString();
 
         $bookings = Booking::query()
             ->with(['user', 'cottage'])
@@ -26,12 +27,22 @@ class BookingController extends Controller
                 $statusFilter !== '',
                 fn ($query) => $query->where('status', $statusFilter),
             )
+            ->when(
+                $search !== '',
+                fn ($query) => $query->where(function ($q) use ($search) {
+                    $q->where('booking_code', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($userQuery) => $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('username', 'like', "%{$search}%"))
+                        ->orWhereHas('cottage', fn ($cottageQuery) => $cottageQuery->where('name', 'like', "%{$search}%"));
+                }),
+            )
             ->latest()
             ->get();
 
         return view('admin.bookings.index', [
             'bookings' => $bookings,
             'statusFilter' => $statusFilter,
+            'search' => $search,
         ]);
     }
 

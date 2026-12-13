@@ -10,7 +10,28 @@
         </a>
     </div>
 
-    <section class="mt-8 rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="mt-6">
+        <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2">
+            <div class="relative flex-1 max-w-md">
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ $search }}"
+                    placeholder="Search bookings by code or cottage name..."
+                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 pl-10 text-sm placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                />
+                <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </div>
+            <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-600">Search</button>
+            @if ($search !== '')
+                <a href="{{ route('dashboard') }}" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Clear</a>
+            @endif
+        </form>
+    </div>
+
+    <section class="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-200 px-6 py-4">
             <h2 class="text-base font-semibold text-slate-900">My Cottage Reservations</h2>
         </div>
@@ -82,6 +103,9 @@
 
     <section class="mt-10">
         <h2 class="text-lg font-semibold text-slate-900">Available Cottages</h2>
+        @if ($search !== '' && $cottages->isEmpty())
+            <p class="mt-4 text-sm text-slate-500">No cottages found matching "{{ $search }}".</p>
+        @endif
         <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($cottages as $cottage)
                 <div class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

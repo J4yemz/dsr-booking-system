@@ -21,13 +21,26 @@ class DashboardController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
+        $search = $request->string('search')->toString();
+
         $bookings = $user->bookings()
             ->with('cottage')
+            ->when(
+                $search !== '',
+                fn ($query) => $query->where(function ($q) use ($search) {
+                    $q->where('booking_code', 'like', "%{$search}%")
+                        ->orWhereHas('cottage', fn ($cottageQuery) => $cottageQuery->where('name', 'like', "%{$search}%"));
+                }),
+            )
             ->latest()
             ->get();
 
         $cottages = Cottage::query()
             ->where('status', CottageStatus::Available)
+            ->when(
+                $search !== '',
+                fn ($query) => $query->where('name', 'like', "%{$search}%"),
+            )
             ->orderBy('id')
             ->get();
 
@@ -35,6 +48,7 @@ class DashboardController extends Controller
             'user' => $user,
             'bookings' => $bookings,
             'cottages' => $cottages,
+            'search' => $search,
         ]);
     }
 }

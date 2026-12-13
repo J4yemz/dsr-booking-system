@@ -17,7 +17,28 @@
         </div>
     </div>
 
-    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="mt-6">
+        <form method="GET" action="{{ route('admin.dashboard') }}" class="flex items-center gap-2">
+            <div class="relative flex-1 max-w-md">
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ $search }}"
+                    placeholder="Search bookings by code, guest, or cottage..."
+                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 pl-10 text-sm placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                />
+                <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </div>
+            <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-600">Search</button>
+            @if ($search !== '')
+                <a href="{{ route('admin.dashboard') }}" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Clear</a>
+            @endif
+        </form>
+    </div>
+
+    <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold text-slate-500 uppercase">Cottages</p>
             <p class="mt-2 text-2xl font-bold text-slate-900">{{ $stats['cottages_count'] }}</p>
@@ -40,14 +61,14 @@
         </div>
     </div>
 
-    <section class="mt-8 rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section class="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
             <h2 class="text-base font-semibold text-slate-900">Recent Cottage Bookings</h2>
             <a href="{{ route('admin.bookings.index') }}" class="text-xs font-semibold text-sky-600 hover:text-sky-700">View all &rarr;</a>
         </div>
 
         @if ($recentBookings->isEmpty())
-            <p class="p-6 text-sm text-slate-500">No bookings recorded yet.</p>
+            <p class="p-6 text-sm text-slate-500">{{ $search !== '' ? 'No bookings found matching "' . $search . '".' : 'No bookings recorded yet.' }}</p>
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-left text-sm">

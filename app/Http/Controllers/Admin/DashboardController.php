@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Cottage;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -16,8 +17,10 @@ class DashboardController extends Controller
     /**
      * Display the resort admin dashboard with operational metrics.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = $request->string('search')->toString();
+
         $stats = [
             'cottages_count' => Cottage::query()->count(),
             'pending_bookings' => Booking::query()->where('status', BookingStatus::Pending)->count(),
@@ -31,6 +34,15 @@ class DashboardController extends Controller
 
         $recentBookings = Booking::query()
             ->with(['user', 'cottage'])
+            ->when(
+                $search !== '',
+                fn ($query) => $query->where(function ($q) use ($search) {
+                    $q->where('booking_code', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($userQuery) => $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('username', 'like', "%{$search}%"))
+                        ->orWhereHas('cottage', fn ($cottageQuery) => $cottageQuery->where('name', 'like', "%{$search}%"));
+                }),
+            )
             ->latest()
             ->limit(10)
             ->get();
@@ -38,6 +50,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'stats' => $stats,
             'recentBookings' => $recentBookings,
+            'search' => $search,
         ]);
     }
 }
