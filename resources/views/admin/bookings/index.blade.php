@@ -36,7 +36,58 @@
                 {{ $search !== '' || $statusFilter !== '' ? 'No bookings found matching your search criteria.' : 'No bookings found.' }}
             </p>
         @else
-            <div class="overflow-x-auto">
+            <div class="divide-y divide-slate-100 lg:hidden">
+                @foreach ($bookings as $booking)
+                    <article class="space-y-3 p-4">
+                        <div class="flex min-w-0 items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="break-all font-mono text-xs font-semibold text-slate-900">{{ $booking->booking_code }}</p>
+                                <p class="mt-1 break-words text-sm font-medium text-slate-900">{{ $booking->user->name }}</p>
+                                <p class="break-words text-xs text-slate-500">{{ '@' . $booking->user->username }}</p>
+                            </div>
+                            <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold uppercase text-slate-700">{{ $booking->status->label() }}</span>
+                        </div>
+
+                        <dl class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-xs">
+                            <div class="min-w-0">
+                                <dt class="text-slate-500">Cottage</dt>
+                                <dd class="break-words font-medium text-slate-800">{{ $booking->cottage->name }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-slate-500">Stay and date</dt>
+                                <dd class="font-medium text-slate-800">{{ $booking->booking_type->label() }}</dd>
+                                <dd class="text-slate-600">{{ $booking->check_in_date->format('M d, Y') }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-slate-500">Total</dt>
+                                <dd class="font-semibold text-slate-900">&#8369;{{ number_format((float) $booking->total_amount, 2) }}</dd>
+                            </div>
+                        </dl>
+
+                        <form method="POST" action="{{ route('admin.bookings.status', $booking) }}" class="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-2">
+                            @csrf
+                            @method('PATCH')
+                            <label class="text-xs font-medium text-slate-600">Booking status
+                                <select name="status" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm">
+                                    @foreach (\App\Enums\BookingStatus::cases() as $status)
+                                        <option value="{{ $status->value }}" @selected($booking->status === $status)>{{ $status->label() }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label class="text-xs font-medium text-slate-600">Payment status
+                                <select name="payment_status" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm">
+                                    @foreach (\App\Enums\PaymentStatus::cases() as $paymentStatus)
+                                        <option value="{{ $paymentStatus->value }}" @selected($booking->payment_status === $paymentStatus)>{{ $paymentStatus->label() }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <button type="submit" class="rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-700 sm:col-span-2">Save Status</button>
+                        </form>
+                    </article>
+                @endforeach
+            </div>
+
+            <div class="hidden overflow-x-auto lg:block">
                 <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
                     <thead class="bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase">
                         <tr>

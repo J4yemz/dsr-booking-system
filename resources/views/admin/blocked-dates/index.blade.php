@@ -63,7 +63,39 @@
         @if ($blockedDates->isEmpty())
             <p class="p-8 text-center text-sm text-slate-500">No blocked dates scheduled.</p>
         @else
-            <div class="overflow-x-auto">
+            <div class="divide-y divide-slate-100 lg:hidden">
+                @foreach ($blockedDates as $blocked)
+                    <article class="space-y-3 p-4">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900">{{ $blocked->blocked_date->format('M d, Y') }}</p>
+                            <span class="mt-1 inline-flex max-w-full rounded-full px-2 py-1 text-[11px] font-semibold {{ $blocked->cottage ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800' }}">
+                                {{ $blocked->cottage ? $blocked->cottage->name : 'All Cottages (Resort-Wide)' }}
+                            </span>
+                        </div>
+                        <form method="POST" action="{{ route('admin.blocked-dates.update', $blocked) }}" class="grid gap-2 border-t border-slate-100 pt-3">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="cottage_id" value="{{ $blocked->cottage_id }}">
+                            <label class="text-xs font-medium text-slate-600">Blocked date
+                                <input type="date" name="blocked_date" value="{{ $blocked->blocked_date->toDateString() }}" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800">
+                            </label>
+                            <label class="text-xs font-medium text-slate-600">Reason
+                                <input type="text" name="reason" value="{{ $blocked->reason }}" placeholder="Reason..." class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800">
+                            </label>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="submit" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-600">Update</button>
+                                <button type="submit" form="unblock-{{ $blocked->id }}" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Unblock</button>
+                            </div>
+                        </form>
+                        <form id="unblock-{{ $blocked->id }}" method="POST" action="{{ route('admin.blocked-dates.destroy', $blocked) }}" class="hidden">
+                            @csrf
+                            @method('DELETE')
+                        </form>
+                    </article>
+                @endforeach
+            </div>
+
+            <div class="hidden overflow-x-auto lg:block">
                 <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
                     <thead class="bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase">
                         <tr>

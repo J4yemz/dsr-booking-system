@@ -43,6 +43,53 @@ class AuthAndBookingTest extends TestCase
         }
     }
 
+    public function test_admin_lists_render_mobile_friendly_booking_cottage_and_block_cards(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $guest = User::factory()->create(['name' => 'Avery Guest', 'username' => 'avery_guest']);
+        $cottage = Cottage::factory()->create(['name' => 'Seaside Cottage']);
+        $date = now()->addDays(4)->toDateString();
+
+        Booking::query()->create([
+            'booking_code' => 'DSR-2026-MOBILE',
+            'user_id' => $guest->id,
+            'cottage_id' => $cottage->id,
+            'booking_type' => BookingType::DayUse,
+            'check_in_date' => $date,
+            'check_out_date' => $date,
+            'guests_count' => 2,
+            'total_amount' => 2500,
+            'payment_status' => PaymentStatus::Unpaid,
+            'status' => BookingStatus::Pending,
+        ]);
+
+        BlockedDate::query()->create([
+            'cottage_id' => $cottage->id,
+            'blocked_date' => now()->addDays(5)->toDateString(),
+            'reason' => 'Mobile view test block',
+        ]);
+
+        $this->actingAs($admin)->get('/admin/dashboard')
+            ->assertOk()
+            ->assertSee('lg:hidden', false)
+            ->assertSee('DSR-2026-MOBILE');
+
+        $this->actingAs($admin)->get('/admin/bookings')
+            ->assertOk()
+            ->assertSee('lg:hidden', false)
+            ->assertSee('Save Status');
+
+        $this->actingAs($admin)->get('/admin/cottages')
+            ->assertOk()
+            ->assertSee('lg:hidden', false)
+            ->assertSee('Seaside Cottage');
+
+        $this->actingAs($admin)->get('/admin/blocked-dates')
+            ->assertOk()
+            ->assertSee('lg:hidden', false)
+            ->assertSee('Mobile view test block');
+    }
+
     public function test_user_can_register_with_username_and_confirm_password(): void
     {
         $this->post('/register', [

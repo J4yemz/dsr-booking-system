@@ -18,8 +18,8 @@
     </div>
 
     <div class="mt-6">
-        <form method="GET" action="{{ route('admin.dashboard') }}" class="flex items-center gap-2">
-            <div class="relative flex-1 max-w-md">
+        <form method="GET" action="{{ route('admin.dashboard') }}" class="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+            <div class="relative w-full max-w-md flex-1">
                 <input
                     type="text"
                     name="search"
@@ -72,7 +72,36 @@
         @if ($recentBookings->isEmpty())
             <p class="p-6 text-sm text-slate-500">{{ $search !== '' ? 'No bookings found matching "' . $search . '".' : 'No bookings recorded yet.' }}</p>
         @else
-            <div class="overflow-x-auto">
+            <div class="divide-y divide-slate-100 lg:hidden">
+                @foreach ($recentBookings as $booking)
+                    <article class="space-y-3 p-4">
+                        <div class="flex min-w-0 items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="break-all font-mono text-xs font-semibold text-slate-900">{{ $booking->booking_code }}</p>
+                                <p class="mt-1 wrap-break-word text-sm font-medium text-slate-900">{{ $booking->user->name }}</p>
+                                <p class="wrap-break-word text-xs text-slate-500">{{ '@' . $booking->user->username }}</p>
+                            </div>
+                            <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold uppercase text-slate-700">{{ $booking->status->label() }}</span>
+                        </div>
+                        <dl class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-xs">
+                            <div class="min-w-0">
+                                <dt class="text-slate-500">Cottage</dt>
+                                <dd class="wrap-break-word font-medium text-slate-800">{{ $booking->cottage->name }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-slate-500">Date</dt>
+                                <dd class="font-medium text-slate-800">{{ $booking->check_in_date->format('M d, Y') }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-slate-500">Amount</dt>
+                                <dd class="font-semibold text-slate-900">&#8369;{{ number_format((float) $booking->total_amount, 2) }}</dd>
+                            </div>
+                        </dl>
+                    </article>
+                @endforeach
+            </div>
+
+            <div class="hidden overflow-x-auto lg:block">
                 <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
                     <thead class="bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase">
                         <tr>
