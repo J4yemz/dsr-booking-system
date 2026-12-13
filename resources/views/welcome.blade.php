@@ -19,7 +19,8 @@
 
         <!-- Header / Navigation -->
         <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-            <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between py-4">
                 <a href="{{ url('/') }}" class="flex items-center gap-3">
                     <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-teal-600 text-white shadow-sm">
                         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -44,7 +45,7 @@
                     <a href="#reviews" class="transition hover:text-sky-600">Guest Reviews</a>
                 </nav>
 
-                <div class="flex items-center gap-3">
+                <div class="hidden items-center gap-3 md:flex">
                     @if (Route::has('login'))
                         @auth
                             <a
@@ -75,6 +76,50 @@
                                 </a>
                             @endif
                         @endauth
+                    @endif
+                </div>
+
+                <button
+                    type="button"
+                    id="mobile-menu-toggle"
+                    class="grid h-10 w-10 place-items-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 md:hidden"
+                    aria-label="Open navigation menu"
+                    aria-expanded="false"
+                    aria-controls="mobile-menu"
+                >
+                    <svg data-menu-open-icon class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <svg data-menu-close-icon class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="m6 6 12 12M18 6 6 18" />
+                    </svg>
+                </button>
+                </div>
+
+                <div id="mobile-menu" class="hidden border-t border-slate-200 py-4 md:hidden">
+                    <nav class="grid gap-1 text-sm font-medium text-slate-700" aria-label="Mobile navigation">
+                        <a href="#cottages" class="rounded-lg px-3 py-2.5 hover:bg-slate-100">Cottages</a>
+                        <a href="#amenities" class="rounded-lg px-3 py-2.5 hover:bg-slate-100">Amenities</a>
+                        <a href="#how-it-works" class="rounded-lg px-3 py-2.5 hover:bg-slate-100">How It Works</a>
+                        <a href="#reviews" class="rounded-lg px-3 py-2.5 hover:bg-slate-100">Guest Reviews</a>
+                    </nav>
+                    @if (Route::has('login'))
+                        <div class="mt-3 flex flex-wrap gap-2 border-t border-slate-200 pt-3">
+                            @auth
+                                <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white">
+                                    {{ auth()->user()->isAdmin() ? 'Admin Dashboard' : 'My Bookings' }}
+                                </a>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Log out</button>
+                                </form>
+                            @else
+                                <a href="{{ route('login') }}" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Log in</a>
+                                @if (Route::has('register'))
+                                    <a href="{{ route('register') }}" class="rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white">Create Account</a>
+                                @endif
+                            @endauth
+                        </div>
                     @endif
                 </div>
             </div>
@@ -658,6 +703,30 @@
 
         <script>
             document.addEventListener('DOMContentLoaded', () => {
+                const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+                const mobileMenu = document.getElementById('mobile-menu');
+                const menuOpenIcon = mobileMenuToggle?.querySelector('[data-menu-open-icon]');
+                const menuCloseIcon = mobileMenuToggle?.querySelector('[data-menu-close-icon]');
+
+                function setMobileMenuOpen(isOpen) {
+                    mobileMenu?.classList.toggle('hidden', !isOpen);
+                    mobileMenuToggle?.setAttribute('aria-expanded', String(isOpen));
+                    mobileMenuToggle?.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+                    menuOpenIcon?.classList.toggle('hidden', isOpen);
+                    menuCloseIcon?.classList.toggle('hidden', !isOpen);
+                }
+
+                mobileMenuToggle?.addEventListener('click', () => {
+                    const isOpen = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
+                    setMobileMenuOpen(!isOpen);
+                });
+                mobileMenu?.querySelectorAll('a').forEach((link) => {
+                    link.addEventListener('click', () => setMobileMenuOpen(false));
+                });
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') setMobileMenuOpen(false);
+                });
+
                 const today = new Date().toISOString().split('T')[0];
                 const searchDate = document.getElementById('search-check-in');
                 const modalDate = document.getElementById('modal-date');

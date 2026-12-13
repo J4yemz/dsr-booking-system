@@ -32,6 +32,17 @@ class AuthAndBookingTest extends TestCase
         ])->assertRedirect('/login');
     }
 
+    public function test_login_and_registration_pages_include_mobile_navigation(): void
+    {
+        foreach (['/login', '/register'] as $path) {
+            $this->get($path)
+                ->assertOk()
+                ->assertSee('data-app-menu-toggle', false)
+                ->assertSee('id="app-mobile-menu"', false)
+                ->assertSee('Create Account');
+        }
+    }
+
     public function test_user_can_register_with_username_and_confirm_password(): void
     {
         $this->post('/register', [
