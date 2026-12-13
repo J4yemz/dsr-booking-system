@@ -60,4 +60,41 @@ class ProfileTest extends TestCase
 
         $this->assertTrue(Hash::check('new-google-secret', $user->fresh()->password));
     }
+
+    public function test_google_user_can_set_a_unique_username_from_the_profile(): void
+    {
+        User::factory()->create(['username' => 'takenname']);
+        $user = User::factory()->create([
+            'google_id' => 'google-username-user',
+            'username' => null,
+        ]);
+
+        $this->actingAs($user)->get('/profile')
+            ->assertOk()
+            ->assertSee('Set your username')
+            ->assertSee('name="username"', false);
+
+        $this->put('/profile/username', ['username' => 'TakenName'])
+            ->assertSessionHasErrors('username');
+
+        $this->put('/profile/username', ['username' => 'GoogleGuest'])
+            ->assertRedirect('/profile');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'username' => 'googleguest',
+        ]);
+        $this->get('/profile')
+            ->assertOk()
+            ->assertSee('googleguest')
+            ->assertDontSee('name="username"', false);
+    }
+
+    public function test_password_account_cannot_set_a_google_username_through_the_profile_endpoint(): void
+    {
+        $user = User::factory()->create(['google_id' => null]);
+
+        $this->actingAs($user)->put('/profile/username', ['username' => 'newusername'])
+            ->assertForbidden();
+    }
 }

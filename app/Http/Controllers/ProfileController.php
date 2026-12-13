@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\UpdatePasswordRequest;
+use App\Http\Requests\Auth\UpdateUsernameRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,5 +27,14 @@ class ProfileController extends Controller
         ]);
 
         return redirect()->route('profile.edit')->with('status', 'Your password has been updated.');
+    }
+
+    public function updateUsername(UpdateUsernameRequest $request): RedirectResponse
+    {
+        $request->user()->update([
+            'username' => $request->string('username')->trim()->lower()->toString(),
+        ]);
+
+        return redirect()->route('profile.edit')->with('status', 'Your username has been set.');
     }
 }
